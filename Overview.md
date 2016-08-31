@@ -22,14 +22,14 @@ All information used to comprise a cluster is stored in a series of __system par
 
 The following is a comprehensive list of system partitions and their utility:
 
- * Node_index: Describes instances and their host:port attributes.
- * Ring_index: Describes rings and their members.
- * Region_index: Describes data partitions and whether they are disabled or deleted.
- * Region_properties: Describes the properties for each data partition.
- * Highwater_mark_index: Describes replication status. Non-replicated (local state).
- * Partition_version_index: Describes the logical version and stripe version of each partition for each replica member.
- * Aquarium_state_index: Describes the leadership state of partition members. Ephemeral (non-persistent).
- * Aquarium_liveliness_index: Describes the liveliness (interconnectivity and heartbeats) of nodes with respect to one another. Ephemeral (non-persistent).
+* Node_index: Describes instances and their host:port attributes.
+* Ring_index: Describes rings and their members.
+* Region_index: Describes data partitions and whether they are disabled or deleted.
+* Region_properties: Describes the properties for each data partition.
+* Highwater_mark_index: Describes replication status. Non-replicated (local state).
+* Partition_version_index: Describes the logical version and stripe version of each partition for each replica member.
+* Aquarium_state_index: Describes the leadership state of partition members. Ephemeral (non-persistent).
+* Aquarium_liveliness_index: Describes the liveliness (interconnectivity and heartbeats) of nodes with respect to one another. Ephemeral (non-persistent).
 
 #### Replication
 
@@ -57,10 +57,10 @@ When persisting taken changes, a node operates with the same behavior as a norma
 
 Each partition is configured with one of the following durability guarantees:
 
- * fsync_always: Every transaction requires an fsync before a success code is returned to the client.
- * fsync_async: A success code is returned to the client without an fsync, but a background fsync is requested. A background thread performs the fsync on a configured interval (default 1 second).
- * fsync_never: A success code is returned to the client without an fsync, and no fsync is requested.
- * ephemeral: Behaves the same as fsync_never, but additionally qualifies that data need not survive a restart of the instance (e.g. non-persistent caches).
+* fsync_always: Every transaction requires an fsync before a success code is returned to the client.
+* fsync_async: A success code is returned to the client without an fsync, but a background fsync is requested. A background thread performs the fsync on a configured interval (default 1 second).
+* fsync_never: A success code is returned to the client without an fsync, and no fsync is requested.
+* ephemeral: Behaves the same as fsync_never, but additionally qualifies that data need not survive a restart of the instance (e.g. non-persistent caches).
 
 Note: All transactions are appended to a shared log (known as the __Delta WAL__). If a transaction is written for “Partition A” at __fsync_async__, but a subsequent transaction is written for “Partition B” to the shared log at __fsync_always__ before the background thread has run, then the background fsync request is deemed satisfied and no additional fsync is performed.
 
@@ -72,22 +72,22 @@ Configured consistency is treated as a minimal requirement to ensure consistent 
 
 The following consistency levels are supported:
 
- * Leader
- * * Client routing
- * * * Writes are routed to the elected node. No synchronous replication is performed.
- * * * Reads are routed to the elected node.
- * * Leader election can only be achieved by taking fully from the most recent leader.
- * * Compatibility
- * * * Writes: leader, leader_plus_one, leader_quorum, leader_all, write_all_read_one
- * * * Reads: leader, write_one_read_all
- * Leader_plus_one
- *  * Client routing
- *  *  * Writes are routed to the elected node. Each write is synchronously replicated to at least one other node.
- *  *  * Reads are routed to the elected node. If the elected node is unavailable then reads are routed to all other nodes and merged by the client.
- *  * Leader election is achieved by taking fully either from the most recent leader or from all other nodes.
- *  * Compatibility
- *  *  * Writes: leader_plus_one, leader_quorum, leader_all, write_all_read_one
- *  *  * Reads: leader, leader_plus_one, write_one_read_all
+* Leader
+** Client routing
+*** Writes are routed to the elected node. No synchronous replication is performed.
+*** Reads are routed to the elected node.
+** Leader election can only be achieved by taking fully from the most recent leader.
+** Compatibility
+*** Writes: leader, leader_plus_one, leader_quorum, leader_all, write_all_read_one
+*** Reads: leader, write_one_read_all
+* Leader_plus_one
+** Client routing
+*** Writes are routed to the elected node. Each write is synchronously replicated to at least one other node.
+*** Reads are routed to the elected node. If the elected node is unavailable then reads are routed to all other nodes and merged by the client.
+** Leader election is achieved by taking fully either from the most recent leader or from all other nodes.
+** Compatibility
+*** Writes: leader_plus_one, leader_quorum, leader_all, write_all_read_one
+*** Reads: leader, leader_plus_one, write_one_read_all
  * Leader_quorum
  *  * Client routing
  *  *  * Writes are routed to the elected node. Each write is synchronously replicated to enough additional nodes to constitute a quorum.
