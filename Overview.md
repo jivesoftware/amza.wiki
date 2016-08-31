@@ -73,65 +73,65 @@ Configured consistency is treated as a minimal requirement to ensure consistent 
 The following consistency levels are supported:
 
 * Leader
-** Client routing
-*** Writes are routed to the elected node. No synchronous replication is performed.
-*** Reads are routed to the elected node.
-** Leader election can only be achieved by taking fully from the most recent leader.
-** Compatibility
-*** Writes: leader, leader_plus_one, leader_quorum, leader_all, write_all_read_one
-*** Reads: leader, write_one_read_all
+  * Client routing
+    * Writes are routed to the elected node. No synchronous replication is performed.
+    * Reads are routed to the elected node.
+  * Leader election can only be achieved by taking fully from the most recent leader.
+  * Compatibility
+    * Writes: leader, leader_plus_one, leader_quorum, leader_all, write_all_read_one
+    * Reads: leader, write_one_read_all
 * Leader_plus_one
-** Client routing
-*** Writes are routed to the elected node. Each write is synchronously replicated to at least one other node.
-*** Reads are routed to the elected node. If the elected node is unavailable then reads are routed to all other nodes and merged by the client.
-** Leader election is achieved by taking fully either from the most recent leader or from all other nodes.
-** Compatibility
-*** Writes: leader_plus_one, leader_quorum, leader_all, write_all_read_one
-*** Reads: leader, leader_plus_one, write_one_read_all
- * Leader_quorum
- *  * Client routing
- *  *  * Writes are routed to the elected node. Each write is synchronously replicated to enough additional nodes to constitute a quorum.
- *  *  * Reads are routed to the elected node. If the elected node is unavailable then reads are routed to a quorum of available nodes and merged by the client.
- *  * Leader election is achieved by taking fully either from the most recent leader or from enough nodes to constitute a quorum.
- *  * Compatibility
- *  *  * Writes: leader_quorum, leader_all, write_all_read_one
- *  *  * Reads: leader, leader_quorum, quorum, write_one_read_all
- * Leader_all
- *  * Client routing
- *  *  * Writes are routed to the elected node. Each write is synchronously replicated to all other nodes.
- *  *  * Reads are routed to the elected node. If the elected node is unavailable then reads are routed to any available node.
- *  * Leader election is unrestricted.
- *  * Compatibility
- *  *  * Writes: leader_all, write_all_read_one
- *  *  * Reads: (any)
- * Quorum
- *  * Client routing
- *  *  * Writes are routed to any available node. Each write is synchronously replicated to enough additional nodes to constitute a quorum.
- *  *  * Reads are routed to a quorum of available nodes and merged by the client.
- *  * Compatibility
- *  *  * Writes: leader_quorum, leader_all, quorum, write_all_read_one
- *  *  * Reads: quorum, write_one_read_all
- * Write_all_read_one
- *  * Client routing
- *  *  * Writes are routed any available node. Each write is synchronously replicated to all other nodes.
- *  *  * Reads are routed to any available node.
- *  * Compatibility
- *  *  * Writes: leader_all, write_all_read_one
- *  *  * Reads: (any)
- * Write_one_read_all
- *  * Client routing
- *  *  * Writes are routed to any available node. No synchronous replication is performed.
- *  *  * Reads are routed to all nodes and merged by the client.
- *  * Compatibility
- *  *  * Writes: (any)
- *  *  * Reads: write_one_read_all
- * None
- *  * Client routing
- *  *  * Writes are routed to any available node. No synchronous replication is performed.
- *  *  * Reads are routed to any available node.
- *  * Compatibility
- *  *  * Writes: (any)
- *  *  * Reads: (any)
+  * Client routing
+    * Writes are routed to the elected node. Each write is synchronously replicated to at least one other node.
+    * Reads are routed to the elected node. If the elected node is unavailable then reads are routed to all other nodes and merged by the client.
+  * Leader election is achieved by taking fully either from the most recent leader or from all other nodes.
+  * Compatibility
+    * Writes: leader_plus_one, leader_quorum, leader_all, write_all_read_one
+    * Reads: leader, leader_plus_one, write_one_read_all
+* Leader_quorum
+  * Client routing
+    * Writes are routed to the elected node. Each write is synchronously replicated to enough additional nodes to constitute a quorum.
+    * Reads are routed to the elected node. If the elected node is unavailable then reads are routed to a quorum of available nodes and merged by the client.
+  * Leader election is achieved by taking fully either from the most recent leader or from enough nodes to constitute a quorum.
+  * Compatibility
+    * Writes: leader_quorum, leader_all, write_all_read_one
+    * Reads: leader, leader_quorum, quorum, write_one_read_all
+* Leader_all
+  * Client routing
+    * Writes are routed to the elected node. Each write is synchronously replicated to all other nodes.
+    * Reads are routed to the elected node. If the elected node is unavailable then reads are routed to any available node.
+  * Leader election is unrestricted.
+  * Compatibility
+    * Writes: leader_all, write_all_read_one
+    * Reads: (any)
+* Quorum
+  * Client routing
+    * Writes are routed to any available node. Each write is synchronously replicated to enough additional nodes to constitute a quorum.
+    * Reads are routed to a quorum of available nodes and merged by the client.
+  * Compatibility
+    * Writes: leader_quorum, leader_all, quorum, write_all_read_one
+    * Reads: quorum, write_one_read_all
+* Write_all_read_one
+  * Client routing
+    * Writes are routed any available node. Each write is synchronously replicated to all other nodes.
+    * Reads are routed to any available node.
+  * Compatibility
+    * Writes: leader_all, write_all_read_one
+    * Reads: (any)
+* Write_one_read_all
+  * Client routing
+    * Writes are routed to any available node. No synchronous replication is performed.
+    * Reads are routed to all nodes and merged by the client.
+  * Compatibility
+    * Writes: (any)
+    * Reads: write_one_read_all
+* None
+  * Client routing
+    * Writes are routed to any available node. No synchronous replication is performed.
+    * Reads are routed to any available node.
+  * Compatibility
+    * Writes: (any)
+    * Reads: (any)
 
 Attempts to write to or read from a partition with an incompatible (weaker) consistency are turned away by the service. While neither safe nor encouraged, reads are explicitly permitted at consistency “none” should a client deliberately wish to ignore consistency requirements at read time.
 
