@@ -1,6 +1,7 @@
 ![Amza](https://github.com/jivesoftware/amza/wiki/images/amza-log-small.png)
 ---
-* [Why we built Amza](https://github.com/jivesoftware/amza/wiki/Introduction)
-* [Amza's architecture](https://github.com/jivesoftware/amza/wiki/Architecture)
-* [How to use Amza](https://github.com/jivesoftware/amza/wiki/Usage)
+* [Introduction](https://github.com/jivesoftware/amza/wiki/Introduction)
+* [Architecture](https://github.com/jivesoftware/amza/wiki/Architecture)
+* [Fault tolerance](https://github.com/jivesoftware/amza/wiki/Fault-tolerance)
+* [How to use Amza](https://github.com/jivesoftware/amza/wiki/How-to-use-amza)
 * [How to contribute](https://github.com/jivesoftware/amza/wiki/Contributors)
