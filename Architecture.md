@@ -147,7 +147,7 @@ The LAB index type is highly recommended for most use cases. The implementation 
 
 ## Compression
 
-Each partition is configured with a row type. Currently, the only supported row types are primary and snappy_primary. The _snappy_primary_ rowtype enables [Snappy compression](https://en.wikipedia.org/wiki/Snappy_(software)) of values in the WAL.
+Each partition is configured with a row type. Currently, the only supported row types are primary and snappy_primary. The __snappy_primary__ rowtype enables [Snappy compression](https://en.wikipedia.org/wiki/Snappy_(software)) of values in the WAL.
 
 ## Writing to a partition
 
@@ -155,11 +155,11 @@ Writes are directed to a replica member for a given partition. Based on the cons
 
 When a partition’s consistency property requires leadership (e.g. leader or leader_quorum), writes must be sent to the elected leader. Proper routing is handled by the client library. Attempts to write to a non-leading member are turned away.
 
-A write consists of a _transaction_ containing one or more payloads. The transaction is given a globally unique, internally ordered transaction ID generated via [Ordered-ID](https://github.com/jivesoftware/jive-utils). A payload consists of an optional prefix, a key-value pair, an optional timestamp, and a tombstone marker to signify deletion. If no timestamp is provided, the service applies an 8-byte timestamp using [Unix time](https://en.wikipedia.org/wiki/Unix_time) in milliseconds. Each payload is additionally given a globally unique 8-byte version (Ordered-ID) to disambiguate between timestamp collisions.
+A write consists of a __transaction__ containing one or more payloads. The transaction is given a globally unique, internally ordered transaction ID generated via [Ordered-ID](https://github.com/jivesoftware/jive-utils). A payload consists of an optional prefix, a key-value pair, an optional timestamp, and a tombstone marker to signify deletion. If no timestamp is provided, the service applies an 8-byte timestamp using [Unix time](https://en.wikipedia.org/wiki/Unix_time) in milliseconds. Each payload is additionally given a globally unique 8-byte version (Ordered-ID) to disambiguate between timestamp collisions.
 
 ![Writing to a partition 1](https://github.com/jivesoftware/amza/wiki/images/writing-to-a-partition-1.png)
 
-The write is initially appended to a shared _Delta WAL_, which is backed by an in-memory index (concurrent skip list). The timestamp and version of each payload are compared against the index (the Delta index backed by the partition’s configured index, if any), and those found to be outdated are discarded. Prefixed payloads are secondarily indexed by prefix, which can be used for prefixed log-order-takes (see “Reading from a partition” below).
+The write is initially appended to a shared __Delta WAL__, which is backed by an in-memory index (concurrent skip list). The timestamp and version of each payload are compared against the index (the Delta index backed by the partition’s configured index, if any), and those found to be outdated are discarded. Prefixed payloads are secondarily indexed by prefix, which can be used for prefixed log-order-takes (see “Reading from a partition” below).
 
 When the Delta WAL reaches capacity (configurable, but generally around 1 million entries), a new Delta is opened and the older Delta is merged into the individual storage for each partition with changes. (For more information, see “Delta merge process” below.)
 
@@ -181,15 +181,15 @@ The following operations are supported:
 
 Each Amza node is configured with one or more Delta WALs. It is generally recommended that one Delta WAL be configured for each physical disk available on the host machine. Each data partition is assigned to a single Delta WAL, and its individual backing storage (during Delta merge; see below) is written to the same volume.
 
-When a node encounters a partition for which it has no Delta assignment, the partition is randomly assigned to a Delta with the most free space within a configurable threshold. At regular intervals, disk usage is evaluated across all Deltas and a _rebalance_ is performed if data distribution is uneven outside of a threshold (also configurable). During the rebalance, data for one or more partitions is migrated to the stripe with the most available space. This work is performed as a normal _compaction_ (see below).
+When a node encounters a partition for which it has no Delta assignment, the partition is randomly assigned to a Delta with the most free space within a configurable threshold. At regular intervals, disk usage is evaluated across all Deltas and a __rebalance__ is performed if data distribution is uneven outside of a threshold (also configurable). During the rebalance, data for one or more partitions is migrated to the stripe with the most available space. This work is performed as a normal __compaction__ (see below).
 
 After a data partition has been rebalanced from one stripe to another, its backing storage remains assigned to its original Delta WAL. If after any Delta merge there remain no pending updates in the Delta for the partition, it is then reassigned to the Delta for its rebalanced stripe.
 
 ## Delta merge process
 
-Each Delta is given a sequential identifier. When a Delta WAL reaches its configured capacity, a new Delta is opened with the incremental identifier, and the original undergoes the _merge_ process.
+Each Delta is given a sequential identifier. When a Delta WAL reaches its configured capacity, a new Delta is opened with the incremental identifier, and the original undergoes the __merge__ process.
 
-During the merge process, a pool of workers process each partition that has updates in the Delta, appending their key-value transactions to their individual backing storage. After merging each partition, an _end-of-merge marker_ containing the Delta’s identifier is appended to its backing WAL. After all partitions for the Delta have been fully merged, an fsync is performed for each modified backing storage. Once the fsync phase is complete, the Delta WAL is removed.
+During the merge process, a pool of workers process each partition that has updates in the Delta, appending their key-value transactions to their individual backing storage. After merging each partition, an __end-of-merge marker__ containing the Delta’s identifier is appended to its backing WAL. After all partitions for the Delta have been fully merged, an fsync is performed for each modified backing storage. Once the fsync phase is complete, the Delta WAL is removed.
 
 Reads and writes are permitted during the merge process. However, only two Deltas may exist for any given stripe. In other words, if a Delta merge is in progress and the newly opened Delta likewise reaches capacity, writes are turned away until the merge completes and the Delta is removed.
 
@@ -197,17 +197,17 @@ Reads and writes are permitted during the merge process. However, only two Delta
 
 Whenever the Amza process is terminated, either during a routine stop or if killed unexpectedly, a validation procedure is performed on next startup. During this phase, if more than one Delta WAL exists for a given stripe, it is assumed that a merge was interrupted and the older Delta is immediately merged. Any partition with updates in the merging Delta must undergo a validation check, in which all transactions following its last valid end-of-merge marker are truncated from its backing storage. The transactions are then replayed and merged as usual from the Delta.
 
-The most recent Delta for each stripe is loaded sequentially to reconstitute its in-memory index. If at any point a transaction is found to be corrupt, the Delta is truncated at the point of corruption. Given the _fsync_always_ durability constraint, it can safely be assumed that any corruption necessarily followed the last fsync and therefore was never successfully acknowledged to the client. However, in the case of weaker durability requirements, one or more acknowledged writes may effectively be truncated.
+The most recent Delta for each stripe is loaded sequentially to reconstitute its in-memory index. If at any point a transaction is found to be corrupt, the Delta is truncated at the point of corruption. Given the __fsync_always__ durability constraint, it can safely be assumed that any corruption necessarily followed the last fsync and therefore was never successfully acknowledged to the client. However, in the case of weaker durability requirements, one or more acknowledged writes may effectively be truncated.
 
-In the case of _fsync_async_ durability, the likelihood of data loss is diminished given that transactional _highwaters_ for neighboring nodes are lagging indicators that themselves only flushed after the _fsync_async_ background flush. In this way, nodes are guaranteed to retake transactions from their neighbors within fsync boundaries. Only in the event that a transaction is truncated due to corruption on every replica will data permanently be lost.
+In the case of __fsync_async__ durability, the likelihood of data loss is diminished given that transactional __highwaters__ for neighboring nodes are lagging indicators that themselves only flushed after the __fsync_async__ background flush. In this way, nodes are guaranteed to retake transactions from their neighbors within fsync boundaries. Only in the event that a transaction is truncated due to corruption on every replica will data permanently be lost.
 
 ## Compactions, deletions and TTLs
 
-When deemed necessary, such as in response to deletions or TTLs, both system and data partitions undergo _compaction_ in order to reduce their size on disk. During this process, the partition’s backing WAL is read sequentially and compared with its index (if any) before being rewritten to a new WAL. Any payload that is found to be outdated is omitted during the rewrite process. Additionally, a new index is composed if needed.
+When deemed necessary, such as in response to deletions or TTLs, both system and data partitions undergo __compaction__ in order to reduce their size on disk. During this process, the partition’s backing WAL is read sequentially and compared with its index (if any) before being rewritten to a new WAL. Any payload that is found to be outdated is omitted during the rewrite process. Additionally, a new index is composed if needed.
 
-The current WAL and index exist in the _active_ directory. During compaction, the new WAL and index are written to the _compacting_ directory. During the compaction, the WAL remains open for reads and writes (in the form of Delta merges). Upon finalization, the backing storage is momentarily locked. The _active_ directory is renamed to _backup_, the _compacting_ directory is renamed to active, and an fsync is performed. Finally, the _backup_ directory is deleted. The backing storage is then reopened for reads and writes.
+The current WAL and index exist in the __active__ directory. During compaction, the new WAL and index are written to the __compacting__ directory. During the compaction, the WAL remains open for reads and writes (in the form of Delta merges). Upon finalization, the backing storage is momentarily locked. The __active__ directory is renamed to __backup__, the __compacting__ directory is renamed to __active__, and an fsync is performed. Finally, the __backup__ directory is deleted. The backing storage is then reopened for reads and writes.
 
-In order to delete payloads from Amza, the key for the payload must be updated with the _tombstone_ flag set to _true_. The timestamp and version of the tombstone undergo normal comparison and effectively mask older instances of the key. If a non-tombstone payload is subsequently written with a higher timestamp and version, the payload reappears as if newly created. Otherwise, tombstones remain in the WAL and index until they reach a configurable age, at which time they are eligible for omission during the partition’s next compaction.
+In order to delete payloads from Amza, the key for the payload must be updated with the __tombstone__ flag set to __true__. The timestamp and version of the tombstone undergo normal comparison and effectively mask older instances of the key. If a non-tombstone payload is subsequently written with a higher timestamp and version, the payload reappears as if newly created. Otherwise, tombstones remain in the WAL and index until they reach a configurable age, at which time they are eligible for omission during the partition’s next compaction.
 
 Similar to tombstones, a data partition can be configured with a timestamp and/or version TTL, indicating that payloads whose age exceeds the desired limit are eligible for removal. Like tombstones, payloads that have exceeded the TTL are hidden at query time, but they are not physically removed until the next compaction.
 
