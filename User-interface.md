@@ -1,4 +1,6 @@
-The provided Amza UI is broken into several sections, described as follows:
+Both embedded and standalone Amza instances surface a web accessible interface to manage and monitor the cluster. The UI is located at the __/amza__ path on the configured instance port, e.g. __http://amza-node1.myhost.net:1175/amza__.
+
+The UI is broken into several key sections, enumerated as follows:
 
 * Overview: A dashboard of node health and metrics. Includes replication statistics and Delta utilization.
 * Aquarium: An overview of cluster node liveliness (heartbeats). Allows inspection of leadership for a specific partition.
