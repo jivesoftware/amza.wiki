@@ -31,7 +31,7 @@ The following is a comprehensive list of system partitions and their utility:
  * Aquarium_state_index: Describes the leadership state of partition members. Ephemeral (non-persistent).
  * Aquarium_liveliness_index: Describes the liveliness (interconnectivity and heartbeats) of nodes with respect to one another. Ephemeral (non-persistent).
 
-## ## Replication
+#### Replication
 
 Each partition is replicated using the epidemic (gossip) protocol among its ring members. The “factor” of gossip is generally dependent on the size of the ring, and is minimally the number of nodes required to achieve the configured write consistency. This number is generally referred to as the __take-from-factor__.
 
@@ -73,13 +73,13 @@ Configured consistency is treated as a minimal requirement to ensure consistent 
 The following consistency levels are supported:
 
  * Leader
- *  * Client routing
- *  *  * Writes are routed to the elected node. No synchronous replication is performed.
- *  *  * Reads are routed to the elected node.
- *  * Leader election can only be achieved by taking fully from the most recent leader.
- *  * Compatibility
- *  *  * Writes: leader, leader_plus_one, leader_quorum, leader_all, write_all_read_one
- *  *  * Reads: leader, write_one_read_all
+ * * Client routing
+ * * * Writes are routed to the elected node. No synchronous replication is performed.
+ * * * Reads are routed to the elected node.
+ * * Leader election can only be achieved by taking fully from the most recent leader.
+ * * Compatibility
+ * * * Writes: leader, leader_plus_one, leader_quorum, leader_all, write_all_read_one
+ * * * Reads: leader, write_one_read_all
  * Leader_plus_one
  *  * Client routing
  *  *  * Writes are routed to the elected node. Each write is synchronously replicated to at least one other node.
