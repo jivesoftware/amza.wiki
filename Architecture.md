@@ -1,14 +1,12 @@
-## Amza’s architecture
-
 At its core, Amza is a collection of total-ordered, distributed, replicated logs. Replication of a log is achieved using the [epidemic (gossip) protocol](https://en.wikipedia.org/wiki/Gossip_protocol). Each log has an intrinsic [elected leader](https://github.com/jivesoftware/aquarium) which can be leveraged or ignored depending on the use case or desired data consistency. One of several different implementations of an in-memory or persistent index can be overlaid on top of each log to enable required use cases.
 
-#### Clusters and members
+## Clusters and members
 
 An Amza cluster consists of one or more logical members (or nodes), each with a unique identifier. A member is an instance of the Amza process running on a physical host. In general, we recommend running a single member per host, but this is not a strict requirement. Each member additionally has a host:port attribute for addressing by other members of the cluster. Discovery of members and their host:port addresses (as well as host:port changes) is a configurable mechanism but is most readily achieved through use of a [Routing-bird](https://github.com/jivesoftware/routing-bird) implementation such as that offered by [Upena](https://github.com/jivesoftware/upena).
 
 Additionally, each member can specify __datacenter__ and __rack__ attributes to provide insight into the location of the host’s physical hardware. The combination of datacenter and rack identifiers is commonly referred to as a __zone__. These identifiers are used to ensure high availability in the event of power, switch, or other zone failures.
 
-#### Partitions and rings
+## Partitions and rings
 
 All data in Amza is logically __partitioned__ and assigned to a named __ring__. The size of the ring (usually 3) denotes the replication factor of its partitions. When using datacenter and rack attributes, replicas of a partition have guaranteed distribution across physical zones.
 
@@ -16,7 +14,7 @@ A partition is created with client-prescribed properties such as durability, con
 
 ![Partitions and Rings](https://github.com/jivesoftware/amza/wiki/images/partitions-and-rings.png)
 
-#### System partitions
+## System partitions
 
 All information used to comprise a cluster is stored in a series of __system partitions__. These partitions are first-class partitions that belong to a maximal __system ring__, of which all nodes are a member. They are backed by in-memory indexes (concurrent skip lists), but unlike data partitions they do not make use of the Delta WAL (see below).
 
@@ -31,7 +29,7 @@ The following is a comprehensive list of system partitions and their utility:
 * Aquarium_state_index: Describes the leadership state of partition members. Ephemeral (non-persistent).
 * Aquarium_liveliness_index: Describes the liveliness (interconnectivity and heartbeats) of nodes with respect to one another. Ephemeral (non-persistent).
 
-#### Replication
+## Replication
 
 Each partition is replicated using the epidemic (gossip) protocol among its ring members. The “factor” of gossip is generally dependent on the size of the ring, and is minimally the number of nodes required to achieve the configured write consistency. This number is generally referred to as the __take-from-factor__.
 
@@ -53,7 +51,7 @@ Because transaction IDs are internally sequenced, they are informative only of t
 
 When persisting taken changes, a node operates with the same behavior as a normal write, save one important difference: the version of the original payload is preserved (see “Writing to a partition” below). Once applied, the change then continues to propagate to downstream neighbors. Any taken changes that are outdated (or same-dated) are ignored, ending the cycle of propagation.
 
-#### Durability
+## Durability
 
 Each partition is configured with one of the following durability guarantees:
 
@@ -64,7 +62,7 @@ Each partition is configured with one of the following durability guarantees:
 
 Note: All transactions are appended to a shared log (known as the __Delta WAL__). If a transaction is written for “Partition A” at __fsync_async__, but a subsequent transaction is written for “Partition B” to the shared log at __fsync_always__ before the background thread has run, then the background fsync request is deemed satisfied and no additional fsync is performed.
 
-#### Consistency
+## Consistency
 
 In general, consistency is achieved by routing a write to a node, which then blocks until the change is taken and acknowledged by enough additional nodes.
 
