@@ -10,11 +10,11 @@ The following is a simple example of service startup for a single node using aut
 
 The following is a simple example of service startup using some advanced settings:
 
-> $ java -Damza.port=1175 -Damza.logicalName=node1 -Damza.discovery.group=225.4.5.6 -Damza.discovery.port=1223 -Damza.working.dirs=/data1,/data2 -Ddatacenter=us-west-2 -Drack=us-west-2a -jar amza.jar amza-node1.myhost.net testCluster
+> $ java -Damza.port=1175 -Damza.logicalName=node1 -Damza.discovery.group=225.4.5.6 -Damza.discovery.port=1223 -Damza.working.dirs=/data1,/data2 -Dhost.datacenter=us-west-2 -Dhost.rack=us-west-2a -jar amza.jar amza-node1.myhost.net testCluster
 
 Each node can also be started using manual service discovery, in which you specify one or more active members of your Amza cluster:
 
-> $ java -Damza.port=1175 -Damza.logicalName=node1 -Damza.working.dirs=/data1,/data2 -Ddatacenter=us-west-2 -Drack=us-west-2a -jar amza.jar amza-node1.myhost.net testCluster node2:amza-node2.myhost.net:1175,node3:amza-node3.myhost.net:1175,node4:amza-node4.myhost.net:1175
+> $ java -Damza.port=1175 -Damza.logicalName=node1 -Damza.working.dirs=/data1,/data2 -Dhost.datacenter=us-west-2 -Dhost.rack=us-west-2a -jar amza.jar amza-node1.myhost.net testCluster node2:amza-node2.myhost.net:1175,node3:amza-node3.myhost.net:1175,node4:amza-node4.myhost.net:1175
 
 The Amza UI can then be accessed on any node at __http://amza-node1.myhost.net:1175/amza__. For more information on using the Amza UI, see below.
 
